@@ -9,13 +9,8 @@ namespace NeonCollate
         public override void OnLateInitializeMelon()
         {
             base.OnLateInitializeMelon();
-            Harmony = HarmonyInstance;
-            Harmony.PatchAll();
-        }
-        public override void OnApplicationQuit()
-        {
-            Harmony.UnpatchSelf();
-            base.OnApplicationQuit();
+            Harmony = new HarmonyLib.Harmony("nz.DerelictJade.NeonCollate");
+            Sidequests.Patch();
         }
         public override void OnSceneWasLoaded(int buildindex, string sceneName)
         {

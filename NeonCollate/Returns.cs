@@ -56,11 +56,14 @@ namespace NeonCollate
             }
 
             LocationData HubLocation = FindLocationHub();
+            GameData gameData = Singleton<Game>.Instance.GetGameData();
+            string missionID = gameData.GetLevelInformation(Singleton<Game>.Instance.GetCurrentLevel()).missionID;
             Singleton<Game>.Instance.PlayLevel("HUB_HEAVEN", false, delegate ()
             {
                 _mainMenuC.SetState(MainMenu.State.Level, true, true, false, false);
                 _mainMenuC.EnterLocation(HubLocation, true, true);
-                _mainMenuC.GoToLastLevelSelected();
+                _mainMenuC.SelectCampaign("C_MAINQUEST", false);
+                _mainMenuC.SelectMission(missionID, true, false);
                 _mainMenuC.CurrentActiveMenuScreen = _mainMenuC._screenLevel;
                 _mainMenuC.CurrentActiveMenuScreen.TrySelectActiveElementByPriority(MenuScreen.SelectionPriority.FIRST_NAV, false);
             });

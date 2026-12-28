@@ -9,20 +9,27 @@ namespace NeonCollate
 {
     internal class Sidequests
     {
-        private static GameObject _mainMenu;
+        static readonly MethodInfo ogmmsc = AccessTools.Method(typeof(MainMenu), "SelectCampaign");
+        static readonly MethodInfo ogmmopbb = AccessTools.Method(typeof(MainMenu), "OnPressBackButton");
+
         private static GameObject _redSidequests;
         private static GameObject _violetSidequests;
         private static GameObject _yellowSidequests;
+
+        public static void Patch()
+        {
+            NeonCollate.Harmony.Patch(ogmmsc, postfix: new HarmonyMethod(typeof(Sidequests), nameof(PostSelectCampaign)));
+            NeonCollate.Harmony.Patch(ogmmopbb, postfix: new HarmonyMethod(typeof(Sidequests), nameof(PostOnPressBackButton)));
+        }
 
         public static void Initialize()
         {
             if (_redSidequests)
                 return;
 
-            _mainMenu = GameObject.Find("Main Menu");
             GameObject missionButton = GameObject.Find("Main Menu/Canvas/Main Menu/Panel/Missions Panel/Scroll View/Viewport/Buttons Holder/Mission Button Holder");
 
-            if (!_mainMenu || !missionButton)
+            if (!missionButton)
                 return;
 
             List<GameObject> newButtons = new List<GameObject>();
@@ -48,6 +55,8 @@ namespace NeonCollate
                 _newButton.transform.Find("Button").transform.Find("CounterText").GetComponentInChildren<TextMeshProUGUI>().color = new Color(0.502f, 0.502f, 0.502f, 1f);
                 _newButton.transform.Find("Button").transform.Find("Lock Image").gameObject.SetActive(false);
 
+                _newButton.GetComponent<MenuButtonHolder>().onClickEvent = new Button.ButtonClickedEvent();
+
                 newButtons.Add(_newButton);
             }
 
@@ -66,14 +75,14 @@ namespace NeonCollate
             _yellowSidequests.transform.Find("Button").GetComponentInChildren<TextMeshProUGUI>().SetText("Yellow Sidequests");
             _yellowSidequests.transform.Find("Button").transform.Find("CounterText").GetComponentInChildren<TextMeshProUGUI>().SetText("Y");
 
-            _redSidequests.GetComponentInChildren<Button>().onClick.AddListener(() => Click("M_SIDEQUESTS_RED"));
-            _violetSidequests.GetComponentInChildren<Button>().onClick.AddListener(() => Click("M_SIDEQUESTS_VIOLET"));
-            _yellowSidequests.GetComponentInChildren<Button>().onClick.AddListener(() => Click("M_SIDEQUESTS_YELLOW"));
+            _redSidequests.GetComponent<MenuButtonHolder>().onClickEvent.AddListener(() => Click("M_SIDEQUESTS_RED"));
+            _violetSidequests.GetComponent<MenuButtonHolder>().onClickEvent.AddListener(() => Click("M_SIDEQUESTS_VIOLET"));
+            _yellowSidequests.GetComponent<MenuButtonHolder>().onClickEvent.AddListener(() => Click("M_SIDEQUESTS_YELLOW"));
         }
 
         public static void Click(string missionID)
         {
-            _mainMenu.GetComponent<MainMenu>().SelectMission(missionID, true, false);
+            MainMenu.Instance().SelectMission(missionID, true, false);
         }
 
         public static void PushDown(bool show)
@@ -96,22 +105,14 @@ namespace NeonCollate
             }
         }
 
-        [HarmonyPatch]
-        public class MainMenuSelectCampaignPatch
+        public static void PostSelectCampaign(string campaignID)
         {
-            [HarmonyPatch(typeof(MainMenu), "SelectCampaign")]
-            [HarmonyPostfix]
-            public static void PostfixSelectCampaign(string campaignID)
-            {
-                Sidequests.PushDown(campaignID == "C_MAINQUEST"); // lazy
-            }
+            PushDown(campaignID == "C_MAINQUEST"); // lazy
+        }
 
-            [HarmonyPatch(typeof(MainMenu), "OnPressBackButton")]
-            [HarmonyPostfix]
-            public static void PostfixBackButton(string ____lastCampaignID)
-            {
-                Sidequests.PushDown(____lastCampaignID == "C_MAINQUEST"); // lazy
-            }
+        public static void PostOnPressBackButton(string ____lastCampaignID)
+        {
+            PushDown(____lastCampaignID == "C_MAINQUEST"); // lazy
         }
     }
 }
