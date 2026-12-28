@@ -76,12 +76,16 @@ namespace NeonCollate
             _mainMenu.GetComponent<MainMenu>().SelectMission(missionID, true, false);
         }
 
-        public static void PushDown()
+        public static void PushDown(bool show)
         {
             if (_redSidequests)
             {
                 foreach (GameObject btn in new List<GameObject> { _redSidequests, _violetSidequests, _yellowSidequests })
                 {
+                    btn.SetActive(show);
+                    if (!show)
+                        continue;
+
                     btn.transform.SetAsLastSibling();
                     Animator animator = btn.GetComponent<Animator>();
                     animator.SetBool("LoadIn", true);
@@ -99,16 +103,14 @@ namespace NeonCollate
             [HarmonyPostfix]
             public static void PostfixSelectCampaign(string campaignID)
             {
-                if (campaignID == "C_MAINQUEST") // lazy
-                    Sidequests.PushDown();
+                Sidequests.PushDown(campaignID == "C_MAINQUEST"); // lazy
             }
 
             [HarmonyPatch(typeof(MainMenu), "OnPressBackButton")]
             [HarmonyPostfix]
             public static void PostfixBackButton(string ____lastCampaignID)
             {
-                if (____lastCampaignID == "C_MAINQUEST") // lazy
-                    Sidequests.PushDown();
+                Sidequests.PushDown(____lastCampaignID == "C_MAINQUEST"); // lazy
             }
         }
     }

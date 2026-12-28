@@ -14,7 +14,7 @@ namespace NeonCollate
         }
         public override void OnApplicationQuit()
         {
-            Harmony.UnpatchAll();
+            Harmony.UnpatchSelf();
             base.OnApplicationQuit();
         }
         public override void OnSceneWasLoaded(int buildindex, string sceneName)
